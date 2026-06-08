@@ -6,15 +6,11 @@ from dotenv import load_dotenv
 load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = os.getenv("SECRET_KEY")
+app.secret_key = os.getenv("SECRET_KEY", "fallback_secret_key")
 
-conn = psycopg2.connect(
-    host=os.getenv("DB_HOST"),
-    database=os.getenv("DB_NAME"),
-    user=os.getenv("DB_USER"),
-    password=os.getenv("DB_PASSWORD")
-)
+DATABASE_URL = os.getenv("DATABASE_URL")
 
+conn = psycopg2.connect(DATABASE_URL)
 conn.autocommit = True
 cursor = conn.cursor()
 
@@ -1102,6 +1098,7 @@ def cases():
     </body>
     </html>
     """
+
 # ================= EDIT COURT =================
 @app.route('/edit_court/<int:court_id>', methods=['GET', 'POST'])
 def edit_court(court_id):
@@ -1209,6 +1206,7 @@ def delete_court(court_id):
     cursor.execute("DELETE FROM courts WHERE court_id=%s", (court_id,))
     conn.commit()
     return redirect(url_for('courts'))
+
 # ================= EDIT CASE =================
 @app.route('/edit_case/<int:case_id>', methods=['GET', 'POST'])
 def edit_case(case_id):
@@ -1234,7 +1232,6 @@ def edit_case(case_id):
     cursor.execute("SELECT * FROM cases WHERE case_id=%s", (case_id,))
     case = cursor.fetchone()
 
-    # Get all courts for the dropdown
     cursor.execute("SELECT court_id, court_name FROM courts")
     all_courts = cursor.fetchall()
 
@@ -1325,6 +1322,6 @@ def delete_case(case_id):
     cursor.execute("DELETE FROM cases WHERE case_id=%s", (case_id,))
     conn.commit()
     return redirect(url_for('cases'))
+
 if __name__ == '__main__':
     app.run(debug=True)
-
